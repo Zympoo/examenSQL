@@ -1,0 +1,158 @@
+Vraag 1:
+SELECT
+    *
+FROM
+    staff;
+
+Vraag 2:
+SELECT
+    city_id,
+    city
+FROM
+    city;
+
+Vraag 3:
+SELECT
+    *
+FROM
+    customer
+WHERE
+    active = 1;
+
+Vraag 4:
+SELECT
+    *
+FROM
+    `payment`
+WHERE
+    payment_date LIKE "2005-07%";
+
+Vraag 5:
+SELECT
+    *
+FROM
+    rental
+ORDER BY
+    rental_date ASC;
+
+Vraag 6:
+SELECT
+    *
+FROM
+    customer
+ORDER BY
+    last_name ASC,
+    first_name ASC;
+
+Vraag 7:
+INSERT INTO LANGUAGE(NAME, last_update)
+VALUES("Arabian", NOW())
+
+Vraag 8:
+INSERT INTO LANGUAGE(NAME, last_update)
+VALUES("Finnish", NOW()),("Swedish", NOW());
+
+Vraag 9:
+SELECT
+    cu.first_name,
+    cu.last_name,
+    ci.city
+FROM
+    customer cu
+LEFT JOIN address a ON
+    cu.address_id = a.address_id
+LEFT JOIN city ci ON
+    a.city_id = ci.city_id;
+
+Vraag 10:
+SELECT
+    sto.store_id,
+    sta.first_name,
+    sta.last_name,
+    a.address
+FROM
+    staff sta
+LEFT JOIN store sto ON
+    sta.staff_id = sto.manager_staff_id
+LEFT JOIN address a ON
+    sto.address_id = a.address_id;
+
+Vraag 11:
+SELECT
+    sto.store_id,
+    COUNT(r.rental_id)
+FROM
+    rental r
+LEFT JOIN payment p ON
+    r.rental_id = p.rental_id
+LEFT JOIN staff sta ON
+    p.staff_id = sta.staff_id
+LEFT JOIN store sto ON
+    sta.staff_id = sto.manager_staff_id
+GROUP BY
+    sto.store_id;
+
+Vraag 12:
+SELECT
+    c.first_name,
+    c.last_name,
+    SUM(p.amount) AS totaal
+FROM
+    customer c
+LEFT JOIN payment p ON
+    c.customer_id = p.customer_id
+GROUP BY
+    c.customer_id
+HAVING
+    totaal > 100
+ORDER BY
+    totaal DESC;
+
+Vraag 13:
+DROP VIEW IF EXISTS
+    customer_count_per_city;
+CREATE VIEW customer_count_per_city AS SELECT
+    ci.city_id,
+    ci.city,
+    COUNT(cu.customer_id) AS customer_counter
+FROM
+    customer cu
+LEFT JOIN address a ON
+    cu.address_id = a.address_id
+LEFT JOIN city ci ON
+    a.city_id = ci.city_id
+GROUP BY
+    ci.city_id;
+
+Vraag 14:
+DROP PROCEDURE IF EXISTS sp_aantal_gehuurd_klant;
+DELIMITER //
+CREATE PROCEDURE sp_aantal_gehuurd_klant(IN p_voornaam varchar(50), in p_achternaam varchar(50), out p_customer_rented int(11))
+BEGIN
+	select count(r.rental_id) as aantal_gehuurd into p_customer_rented
+	from customer c
+	left join rental r on c.customer_id = r.customer_id
+	where c.first_name = p_voornaam and c.last_name = p_achternaam;
+END //
+
+DELIMITER ;
+
+Vraag 15:
+CREATE DATABASE IF NOT EXISTS projectdevelopment_db; USE
+    projectdevelopment_db;
+CREATE TABLE developer(
+    developer_id INT(11) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(50) NOT NULL
+); CREATE TABLE project(
+    project_id INT(11) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    NAME VARCHAR(50) NOT NULL
+); CREATE TABLE project_developer(
+    project_developer_id INT(11) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    project_id INT(11) UNSIGNED NOT NULL,
+    developer_id INT(11) UNSIGNED NOT NULL,
+    CONSTRAINT uq_project_developer UNIQUE(project_id, developer_id),
+    CONSTRAINT fk_pd_project FOREIGN KEY(project_id) REFERENCES project(project_id) ON UPDATE RESTRICT ON DELETE RESTRICT,
+    CONSTRAINT fk_pd_developer FOREIGN KEY(developer_id) REFERENCES developer(developer_id) ON UPDATE RESTRICT ON DELETE RESTRICT
+);
